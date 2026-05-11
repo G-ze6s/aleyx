@@ -1,0 +1,196 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- ── Permissions ─────────────────────────────────────────────────────── -->
+    <uses-permission android:name="android.permission.NFC" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <application
+        android:label="Aelyx"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:enableOnBackInvokedCallback="true">
+
+        <!--
+            ── Main Activity ────────────────────────────────────────────────────
+            android:launchMode="singleTask" is CRITICAL for WalletConnect:
+              • Prevents a second instance from being created when MetaMask
+                redirects back via the aelyx://wc deep link.
+              • Ensures onNewIntent() is called on the existing instance,
+                which Flutter's FlutterActivity forwards to the Dart isolate.
+        -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+
+            <meta-data
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/NormalTheme" />
+
+            <!-- App Launcher -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!--
+                ── WalletConnect / MetaMask Return Deep Link ────────────────────
+                After the user approves in MetaMask, it fires:
+                  aelyx://wc
+                This brings the app back to the foreground.
+
+                REQUIRED: android:exported="true" on Android 12+ (API 31+).
+                The host "wc" MUST match the native redirect set in PairingMetadata:
+                  native: 'aelyx://wc'
+            -->
+            <intent-filter android:exported="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="aelyx"
+                    android:host="wc" />
+            </intent-filter>
+
+            <!--
+                ── Catch bare aelyx:// (no host) as fallback ────────────────────
+                Some older MetaMask builds send just aelyx:// without a host.
+            -->
+            <intent-filter android:exported="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="aelyx" />
+            </intent-filter>
+
+            <!--
+                ── Universal Link: https://aelyx.app/wc ─────────────────────────
+                This is the universal link registered in metadata.redirect.universal.
+                autoVerify="true" requires a /.well-known/assetlinks.json file
+                hosted at https://aelyx.app. If you don't have that domain yet,
+                remove autoVerify="true" — the link will still work but without
+                exclusive routing.
+            -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="aelyx.app"
+                    android:pathPrefix="/wc" />
+            </intent-filter>
+
+            <!--
+                ── NFC Payment Deep Link: aelyx://pay ────────────────────────────
+                When NFC tag contains: aelyx://pay?address=0x...
+                Android detects custom scheme → Opens Aelyx app directly.
+                No browser flash, fully automatic.
+            -->
+            <intent-filter android:exported="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="aelyx"
+                    android:host="pay" />
+            </intent-filter>
+
+            <!--
+                ── Fallback HTTPS Deep Link: https://aelyx.app/pay ───────────────
+                For NFC tags using HTTPS URL format.
+            -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="aelyx.app"
+                    android:pathPrefix="/pay" />
+            </intent-filter>
+
+            <!-- NFC NDEF Discovered: aelyx://pay (custom scheme — instant open) -->
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data
+                    android:scheme="aelyx"
+                    android:host="pay" />
+            </intent-filter>
+
+            <!-- NFC NDEF Discovered: https://aelyx.app/pay (fallback) -->
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data
+                    android:scheme="https"
+                    android:host="aelyx.app"
+                    android:pathPrefix="/pay" />
+            </intent-filter>
+
+        </activity>
+
+        <!-- Flutter embedding v2 -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+
+        <!-- Google Maps API Key -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyDwxFKvbczS420eG23wPCYegBs_K10vwg4" />
+
+    </application>
+
+    <!--
+        ── Package Visibility (Android 11+) ─────────────────────────────────────
+        Without explicit <queries>, canLaunchUrl('metamask://...') ALWAYS
+        returns false on Android 11+ due to package visibility restrictions.
+        We declare every scheme our app queries so the OS grants visibility.
+    -->
+    <queries>
+        <!-- MetaMask native scheme -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="metamask" />
+        </intent>
+        <!-- WalletConnect URI scheme (wc:) -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="wc" />
+        </intent>
+        <!-- Our own return scheme -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="metamask" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="aelyx" />
+        </intent>
+        <!-- MetaMask universal link host -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" android:host="metamask.app.link" />
+        </intent>
+        <!-- Trust Wallet, Rainbow, etc. (optional wallets) -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="trust" />
+        </intent>
+        <!-- Required for Process-Text intents in some libs -->
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT" />
+            <data android:mimeType="text/plain" />
+        </intent>
+    </queries>
+
+</manifest>

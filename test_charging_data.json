@@ -1,0 +1,10 @@
+{
+  "device_id": "EV_TEST_001",
+  "voltage": 230.0,
+  "current": 12.5,
+  "power_kw": 2.8,
+  "energy_kwh": 0.2,
+  "soc": 60.0,
+  "price": 5.0,
+  "status": "charging"
+}

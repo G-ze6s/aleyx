@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Aelyx Ev Charging</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>aelyx_ev_charging</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+
+	<!--
+		CFBundleURLTypes — Registers URL schemes this app can open.
+
+		1. "aelyx" scheme:
+		   Used as the WalletConnect redirect URI: aelyx://wc
+		   After the user approves in MetaMask on iOS, MetaMask fires this
+		   scheme to return the user to Aelyx. This entry MUST be present
+		   for the redirect to work.
+
+		2. "https" scheme (Universal Links):
+		   Used by app_links to handle https://aelyx.app/wc and
+		   https://pay.myapp.com/send deep links. Universal Links on iOS
+		   also require an apple-app-site-association file on the server.
+	-->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<!-- WalletConnect redirect scheme -->
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.example.aelyx_ev_charging.wc</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>aelyx</string>
+			</array>
+		</dict>
+		<!-- Universal Links (HTTPS) for NFC pay flow and WC universal redirect -->
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>pay.myapp.com</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>https</string>
+			</array>
+		</dict>
+	</array>
+
+	<!--
+		LSApplicationQueriesSchemes — Allows canLaunchUrl() to query
+		whether specific apps are installed on iOS 9+.
+		Without this, url_launcher's canLaunchUrl('metamask://') returns false.
+	-->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>metamask</string>
+		<string>wc</string>
+		<string>aelyx</string>
+		<string>trust</string>
+	</array>
+
+	<!-- NFC Configuration -->
+	<key>NFCReaderUsageDescription</key>
+	<string>This app needs NFC access to read payment tags</string>
+</dict>
+</plist>
